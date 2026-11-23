@@ -2,17 +2,22 @@ import { useNavigate, useParams } from 'react-router-dom'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
 import EtiquetaEspecie from '../components/atoms/EtiquetaEspecie'
 import Boton from '../components/atoms/Boton'
-import { servicios } from '../data/servicios'
+import { useServicios } from '../context/ServiciosContext'
 import { formatoCLP } from '../utils/formato'
 
 export default function DetalleServicio() {
   const navigate = useNavigate()
   const params = useParams()
+  const { servicios, cargando } = useServicios()
   const servicio = servicios.find((s) => s.codigo === params.codigo)
 
   function ir(evento, ruta) {
     evento.preventDefault()
     navigate(ruta)
+  }
+
+  if (cargando) {
+    return <PlantillaPublica><p role="status">Cargando servicio...</p></PlantillaPublica>
   }
 
   if (!servicio) {

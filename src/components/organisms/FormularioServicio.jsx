@@ -2,6 +2,7 @@ import { useState } from 'react';
 import CampoTexto from '../atoms/CampoTexto';
 import Selector from '../atoms/Selector';
 import CampoFormulario from '../molecules/CampoFormulario';
+import { servicioRequestDto } from '../../dto/servicio.dto';
 
 const CATEGORIAS = ['Consultas', 'Vacunación', 'Cirugía', 'Desparasitación', 'Exámenes', 'Otros'];
 const ESPECIES = ['Perro', 'Gato', 'Perra', 'Gata', 'Perro / Gato', 'Perra / Gata', 'Ave / Conejo', 'Todas'];
@@ -47,14 +48,7 @@ function FormularioServicio({ servicio, codigosExistentes = [], onSubmit, onCanc
     setErrores(nuevosErrores);
     if (Object.keys(nuevosErrores).length > 0) return;
 
-    onSubmit?.({
-      ...valores,
-      codigo: valores.codigo.trim().toUpperCase(),
-      nombre: valores.nombre.trim(),
-      duracion: valores.duracion.trim(),
-      observaciones: valores.observaciones.trim(),
-      precio: Number(valores.precio),
-    });
+    onSubmit?.(servicioRequestDto(valores));
   }
 
   return (

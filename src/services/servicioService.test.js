@@ -1,16 +1,13 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { listarServicios, obtenerServicio, crearServicio } from './servicioService'
-import { servicios } from '../data/servicios'
+import { describe, it, expect, vi } from 'vitest'
+import { crearServicio } from './servicioService'
+import { clinicaApi } from './api'
+
+vi.mock('./api', () => ({ clinicaApi: { post: vi.fn() } }))
 
 describe('servicioService', () => {
- 
-  beforeEach(() => {
-    localStorage.clear()
-  })
 
-  it('crea un servicio nuevo y lo guarda', () => {
-    
-    const nuevo = {
+  it('envía el DTO por POST a /servicios y devuelve el servicio creado', async () => {
+    const dto = {
       codigo: 'OT010',
       categoria: 'Otros',
       nombre: 'Baño medicado',
@@ -19,9 +16,11 @@ describe('servicioService', () => {
       precio: 20000,
       observaciones: '',
     }
-    crearServicio(nuevo)
-    
-    expect(listarServicios()).toHaveLength(servicios.length + 1)
-    expect(obtenerServicio('OT010').nombre).toBe('Baño medicado')
+    clinicaApi.post.mockResolvedValue({ status: 201, data: dto })
+
+    const creado = await crearServicio(dto)
+
+    expect(clinicaApi.post).toHaveBeenCalledWith('/servicios', dto)
+    expect(creado.nombre).toBe('Baño medicado')
   })
 })

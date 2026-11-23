@@ -13,17 +13,17 @@ describe('FormularioLogin', () => {
 
     expect(onEnviar).not.toHaveBeenCalled()
     expect(screen.getByText('Ingresa tu correo')).toBeInTheDocument()
-    expect(screen.getByText('La contraseña debe tener al menos 6 caracteres')).toBeInTheDocument()
+    expect(screen.getByText('La contraseña debe tener al menos 8 caracteres')).toBeInTheDocument()
   })
 
-  it('llama a onEnviar con el correo cuando todo es válido', async () => {
+  it('llama a onEnviar con el DTO de login (correo en minúsculas y clave) cuando todo es válido', async () => {
     const onEnviar = vi.fn()
     render(<FormularioLogin onEnviar={onEnviar}/>)
 
-    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@correo.cl')
-    await userEvent.type(screen.getByLabelText('Contraseña'), '123456')
+    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'Ana@Correo.cl')
+    await userEvent.type(screen.getByLabelText('Contraseña'), '12345678')
     await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }))
 
-    expect(onEnviar).toHaveBeenCalledWith({ email: 'ana@correo.cl' })
+    expect(onEnviar).toHaveBeenCalledWith({ email: 'ana@correo.cl', clave: '12345678' })
   })
 })

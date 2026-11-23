@@ -1,25 +1,41 @@
-import citasIniciales from '../data/citas.json';
-const CLAVE = 'vsm_citas';
-function leer() { 
-    try { 
-        const guardado = localStorage.getItem(CLAVE); if (guardado === null) { localStorage.setItem(CLAVE, JSON.stringify(citasIniciales)); return [...citasIniciales]; 
-        } 
-        const datos = JSON.parse(guardado); return Array.isArray(datos) ? datos : []; } catch { return []; 
-        } 
-    }
-function guardar(lista) { localStorage.setItem(CLAVE, JSON.stringify(lista)); }
-export function listarCitas() { return leer(); }
-export function obtenerCita(id) { return leer().find(c => Number(c.id) === Number(id)) ?? null; }
-export function crearCita(datos) {
-     const lista = leer(); 
-     const nuevoId = Math.max(0, ...lista.map(c => Number(c.id) || 0)) + 1;
-     const nueva = { ...datos, id: nuevoId, estado: 'pendiente', creadaEn: new Date().toISOString() }; guardar([...lista, nueva]); return nueva; 
-    }
-export function actualizarCita(id, cambios) { 
-    const lista = leer().map(c => Number(c.id) === Number(id) ? { ...c, ...cambios } : c);
-     guardar(lista);
-      return lista.find(c => Number(c.id) === Number(id)) ?? null;
-     }
-export function eliminarCita(id) { guardar(leer().filter(c => Number(c.id) !== Number(id)));
-    
- }
+import { clinicaApi } from './api'
+
+export async function crearCita(dto) {
+  const respuesta = await clinicaApi.post('/citas', dto)
+  return respuesta.data
+}
+
+export async function listarMisCitas() {
+  const respuesta = await clinicaApi.get('/citas/mias')
+  return respuesta.data
+}
+
+export async function listarTodasLasCitas() {
+  const respuesta = await clinicaApi.get('/citas')
+  return respuesta.data
+}
+
+export async function obtenerCita(id) {
+  const respuesta = await clinicaApi.get(`/citas/${id}`)
+  return respuesta.data
+}
+
+export async function confirmarCita(id) {
+  const respuesta = await clinicaApi.patch(`/citas/${id}/confirmar`)
+  return respuesta.data
+}
+
+export async function rechazarCita(id) {
+  const respuesta = await clinicaApi.patch(`/citas/${id}/rechazar`)
+  return respuesta.data
+}
+
+export async function reprogramarCita(id, dto) {
+  const respuesta = await clinicaApi.patch(`/citas/${id}/reprogramar`, dto)
+  return respuesta.data
+}
+
+export async function cancelarCita(id) {
+  const respuesta = await clinicaApi.patch(`/citas/${id}/cancelar`)
+  return respuesta.data
+}

@@ -6,6 +6,7 @@ import Boton from '../atoms/Boton'
 import { validarObligatorio, hayErrores } from '../../utils/validaciones'
 import { esUrgencia, calcularPrecioCita, RECARGO_URGENCIA, HORAS_URGENCIA } from '../../utils/precios'
 import { formatoCLP } from '../../utils/formato'
+import { citaRequestDto } from '../../dto/cita.dto'
 
 
 function FormularioSolicitudCita(props) {
@@ -37,14 +38,12 @@ function FormularioSolicitudCita(props) {
     setErrores(nuevosErrores)
     if (hayErrores(nuevosErrores)) return
 
-    props.onEnviar({
-      mascota: mascota.trim(),
-      servicio: servicio.nombre,
+    props.onEnviar(citaRequestDto({
+      mascota,
       codigoServicio: servicio.codigo,
       fecha: fechaHora.fecha,
       hora: fechaHora.hora,
-      precio: calcularPrecioCita(servicio, fechaHora.hora),
-    })
+    }))
   }
 
   return (
@@ -80,7 +79,7 @@ function FormularioSolicitudCita(props) {
         {servicio && (
           <div className="resumen-precio">
             <p className="mb-1">
-              Total a pagar: <strong>{formatoCLP(calcularPrecioCita(servicio, fechaHora.hora))}</strong>
+              Total estimado: <strong>{formatoCLP(calcularPrecioCita(servicio, fechaHora.hora))}</strong>
             </p>
             {urgencia && (
               <small>

@@ -8,6 +8,7 @@ import {
   validarConfirmacion,
   hayErrores,
 } from '../../utils/validaciones'
+import { registroRequestDto } from '../../dto/usuario.dto'
 
 function FormularioRegistro(props) {
   const [nombre, setNombre] = useState('')
@@ -28,7 +29,7 @@ function FormularioRegistro(props) {
     setErrores(nuevosErrores)
     if (hayErrores(nuevosErrores)) return
 
-    props.onEnviar({ nombre: nombre.trim(), email: email.trim() })
+    props.onEnviar(registroRequestDto({ nombre, email, clave }))
   }
 
   return (

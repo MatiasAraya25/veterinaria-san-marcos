@@ -2,6 +2,7 @@ import { useState } from 'react'
 import CampoFormulario from '../molecules/CampoFormulario'
 import Boton from '../atoms/Boton'
 import { validarCorreo, validarClave, hayErrores } from '../../utils/validaciones'
+import { loginRequestDto } from '../../dto/usuario.dto'
 
 function FormularioLogin(props) {
   const [email, setEmail] = useState('')
@@ -18,7 +19,7 @@ function FormularioLogin(props) {
     setErrores(nuevosErrores)
     if (hayErrores(nuevosErrores)) return
 
-    props.onEnviar({ email: email.trim() })
+    props.onEnviar(loginRequestDto({ email, clave }))
   }
 
   return (

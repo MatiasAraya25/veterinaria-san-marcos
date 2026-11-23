@@ -17,6 +17,11 @@ function Navbar(props) {
     setBusqueda('')
   }
 
+  function salir(evento) {
+    evento.preventDefault()
+    props.onCerrarSesion()
+  }
+
   return (
     <BsNavbar expand="lg" className="navbar-clinica mb-4">
       <Container>
@@ -41,19 +46,38 @@ function Navbar(props) {
               ))}
             </NavDropdown>
 
-            <Nav.Link href="/solicitar-cita" onClick={(e) => ir(e, '/solicitar-cita')}>Solicitar cita</Nav.Link>
-            <Nav.Link href="/mis-citas" onClick={(e) => ir(e, '/mis-citas')}>Mis citas</Nav.Link>
+            {!props.esPersonal && (
+              <>
+                <Nav.Link href="/solicitar-cita" onClick={(e) => ir(e, '/solicitar-cita')}>Solicitar cita</Nav.Link>
+                <Nav.Link href="/mis-citas" onClick={(e) => ir(e, '/mis-citas')}>Mis citas</Nav.Link>
+              </>
+            )}
 
-            <NavDropdown title="Administración" id="menu-admin">
-              <NavDropdown.Item href="/admin/servicios" onClick={(e) => ir(e, '/admin/servicios')}>
-                Servicios
-              </NavDropdown.Item>
-              <NavDropdown.Item href="/admin/citas" onClick={(e) => ir(e, '/admin/citas')}>
-                Citas
-              </NavDropdown.Item>
-            </NavDropdown>
+            {props.esPersonal && (
+              <NavDropdown title="Administración" id="menu-admin">
+                {props.esAdmin && (
+                  <>
+                    <NavDropdown.Item href="/admin/servicios" onClick={(e) => ir(e, '/admin/servicios')}>
+                      Servicios
+                    </NavDropdown.Item>
+                    <NavDropdown.Item href="/admin/usuarios" onClick={(e) => ir(e, '/admin/usuarios')}>
+                      Usuarios
+                    </NavDropdown.Item>
+                  </>
+                )}
+                <NavDropdown.Item href="/admin/citas" onClick={(e) => ir(e, '/admin/citas')}>
+                  Citas
+                </NavDropdown.Item>
+              </NavDropdown>
+            )}
 
-            <Nav.Link href="/login" onClick={(e) => ir(e, '/login')}>Iniciar sesión</Nav.Link>
+            {props.usuario ? (
+              <NavDropdown title={props.usuario.nombre} id="menu-usuario">
+                <NavDropdown.Item href="/" onClick={salir}>Cerrar sesión</NavDropdown.Item>
+              </NavDropdown>
+            ) : (
+              <Nav.Link href="/login" onClick={(e) => ir(e, '/login')}>Iniciar sesión</Nav.Link>
+            )}
           </Nav>
 
           <div className="mt-2 mt-lg-0">

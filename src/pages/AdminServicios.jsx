@@ -6,32 +6,46 @@ import TablaServicios from '../components/organisms/TablaServicios'
 import Boton from '../components/atoms/Boton'
 import { useServicios } from '../context/ServiciosContext'
 import { useTituloPagina } from '../hooks/useTituloPagina'
+import { obtenerMensajeError } from '../services/api'
 
 export default function AdminServicios() {
-  const { servicios, crear, actualizar, eliminar } = useServicios()
+  const { servicios, cargando, error: errorLista, crear, actualizar, eliminar } = useServicios()
   const [enEdicion, setEnEdicion] = useState(null)
   const [porEliminar, setPorEliminar] = useState(null)
   const [mensaje, setMensaje] = useState('')
-  const [guardados, setGuardados] = useState(0) 
+  const [error, setError] = useState('')
+  const [guardados, setGuardados] = useState(0)
 
   useTituloPagina('Admin: servicios')
 
-  function guardar(datos) {
-    if (enEdicion) {
-      actualizar(enEdicion.codigo, datos)
-      setMensaje(`Servicio "${datos.nombre}" actualizado.`)
-      setEnEdicion(null)
-    } else {
-      crear(datos)
-      setMensaje(`Servicio "${datos.nombre}" creado.`)
+  async function guardar(dto) {
+    setMensaje('')
+    setError('')
+    try {
+      if (enEdicion) {
+        await actualizar(enEdicion.codigo, dto)
+        setMensaje(`Servicio "${dto.nombre}" actualizado.`)
+        setEnEdicion(null)
+      } else {
+        await crear(dto)
+        setMensaje(`Servicio "${dto.nombre}" creado.`)
+      }
+      setGuardados((anterior) => anterior + 1)
+    } catch (e) {
+      setError(obtenerMensajeError(e))
     }
-    setGuardados(guardados + 1)
   }
 
-  function confirmarEliminacion() {
-    eliminar(porEliminar.codigo)
-    setMensaje(`Servicio "${porEliminar.nombre}" eliminado.`)
-    if (enEdicion && enEdicion.codigo === porEliminar.codigo) setEnEdicion(null)
+  async function confirmarEliminacion() {
+    setMensaje('')
+    setError('')
+    try {
+      await eliminar(porEliminar.codigo)
+      setMensaje(`Servicio "${porEliminar.nombre}" eliminado.`)
+      if (enEdicion && enEdicion.codigo === porEliminar.codigo) setEnEdicion(null)
+    } catch (e) {
+      setError(obtenerMensajeError(e))
+    }
     setPorEliminar(null)
   }
 
@@ -43,6 +57,8 @@ export default function AdminServicios() {
       <h1 className="mb-4">Administrar servicios</h1>
 
       {mensaje && <div className="alert alert-success">{mensaje}</div>}
+      {error && <div className="alert alert-danger">{error}</div>}
+      {errorLista && <div className="alert alert-danger">{errorLista}</div>}
 
       {porEliminar && (
         <div className="alert alert-warning">
@@ -65,7 +81,11 @@ export default function AdminServicios() {
           />
         </Col>
         <Col xs={12} lg={7}>
-          <TablaServicios servicios={servicios} onEditar={setEnEdicion} onEliminar={setPorEliminar}/>
+          {cargando ? (
+            <p role="status">Cargando servicios...</p>
+          ) : (
+            <TablaServicios servicios={servicios} onEditar={setEnEdicion} onEliminar={setPorEliminar}/>
+          )}
         </Col>
       </Row>
     </PlantillaAdmin>

@@ -1,37 +1,66 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import * as citaService from '../services/citaService'
+import { obtenerMensajeError } from '../services/api'
+import { useAuth } from './AuthContext'
 
 const CitasContext = createContext(null)
 
 export function CitasProvider({ children }) {
-  const [citas, setCitas] = useState(() => citaService.listarCitas())
+  const { usuario, esPersonal } = useAuth()
+  const [citas, setCitas] = useState([])
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState('')
 
-  function crear(datos) {
-    const nueva = citaService.crearCita(datos)
-    setCitas(citaService.listarCitas())
+  async function recargar() {
+    if (!usuario) {
+      setCitas([])
+      return
+    }
+    setCargando(true)
+    setError('')
+    try {
+      setCitas(esPersonal ? await citaService.listarTodasLasCitas() : await citaService.listarMisCitas())
+    } catch (e) {
+      setError(obtenerMensajeError(e))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  useEffect(() => {
+    recargar()
+  }, [usuario])
+
+  function reemplazar(citaActualizada) {
+    setCitas((anteriores) => anteriores.map((c) => (c.id === citaActualizada.id ? citaActualizada : c)))
+    return citaActualizada
+  }
+
+  async function crear(dto) {
+    const nueva = await citaService.crearCita(dto)
+    setCitas((anteriores) => [...anteriores, nueva])
     return nueva
   }
 
-  function actualizar(id, cambios) {
-    citaService.actualizarCita(id, cambios)
-    setCitas(citaService.listarCitas())
+  async function confirmar(id) {
+    return reemplazar(await citaService.confirmarCita(id))
   }
 
-  function eliminar(id) {
-    citaService.eliminarCita(id)
-    setCitas(citaService.listarCitas())
+  async function rechazar(id) {
+    return reemplazar(await citaService.rechazarCita(id))
   }
 
-  function obtener(id) {
-    return citaService.obtenerCita(id)
+  async function reprogramar(id, dto) {
+    return reemplazar(await citaService.reprogramarCita(id, dto))
   }
 
-  function recargar() {
-    setCitas(citaService.listarCitas())
+  async function cancelar(id) {
+    return reemplazar(await citaService.cancelarCita(id))
   }
 
   return (
-    <CitasContext.Provider value={{ citas, crear, actualizar, eliminar, obtener, recargar }}>
+    <CitasContext.Provider
+      value={{ citas, cargando, error, crear, confirmar, rechazar, reprogramar, cancelar, recargar }}>
       {children}
     </CitasContext.Provider>
   )

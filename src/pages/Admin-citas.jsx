@@ -5,6 +5,8 @@ import CampoTexto from '../components/atoms/CampoTexto';
 import Selector from '../components/atoms/Selector';
 import Boton from '../components/atoms/Boton';
 import { useCitas } from '../context/CitasContext';
+import { obtenerMensajeError } from '../services/api';
+import { reprogramarRequestDto } from '../dto/cita.dto';
 
 const HORAS_DISPONIBLES = [
   '09:00', '10:00', '11:00', '12:00',
@@ -21,16 +23,31 @@ function hoyISO() {
 }
 
 function AdminCitas() {
-  const { citas, actualizar } = useCitas();
+  const { citas, cargando, error: errorLista, confirmar: confirmarCita, rechazar, reprogramar } = useCitas();
 
   const [filtro, setFiltro] = useState('todas');
   const [citaPropuesta, setCitaPropuesta] = useState(null);
   const [fechaPropuesta, setFechaPropuesta] = useState('');
   const [horaPropuesta, setHoraPropuesta] = useState('');
   const [citaParaRechazar, setCitaParaRechazar] = useState(null);
+  const [mensaje, setMensaje] = useState('');
+  const [error, setError] = useState('');
+
+  async function ejecutar(accion, textoExito) {
+    setMensaje('');
+    setError('');
+    try {
+      await accion();
+      setMensaje(textoExito);
+      return true;
+    } catch (e) {
+      setError(obtenerMensajeError(e));
+      return false;
+    }
+  }
 
   function confirmar(cita) {
-    actualizar(cita.id, { estado: 'confirmada' });
+    ejecutar(() => confirmarCita(cita.id), `Cita #${cita.id} confirmada.`);
   }
 
   function iniciarPropuesta(cita) {
@@ -40,7 +57,7 @@ function AdminCitas() {
     setCitaParaRechazar(null);
   }
 
-  function guardarPropuesta(e) {
+  async function guardarPropuesta(e) {
     e.preventDefault();
 
     if (!citaPropuesta || !fechaPropuesta || !horaPropuesta) {
@@ -51,15 +68,16 @@ function AdminCitas() {
       return;
     }
 
-    actualizar(citaPropuesta.id, {
-      fecha: fechaPropuesta,
-      hora: horaPropuesta,
-      estado: 'reprogramada',
-    });
+    const ok = await ejecutar(
+      () => reprogramar(citaPropuesta.id, reprogramarRequestDto(fechaPropuesta, horaPropuesta)),
+      `Se propuso un nuevo horario para la cita #${citaPropuesta.id}.`
+    );
 
-    setCitaPropuesta(null);
-    setFechaPropuesta('');
-    setHoraPropuesta('');
+    if (ok) {
+      setCitaPropuesta(null);
+      setFechaPropuesta('');
+      setHoraPropuesta('');
+    }
   }
 
   function iniciarRechazo(cita) {
@@ -67,14 +85,12 @@ function AdminCitas() {
     setCitaPropuesta(null);
   }
 
-  function confirmarRechazo() {
+  async function confirmarRechazo() {
     if (!citaParaRechazar) {
       return;
     }
 
-    actualizar(citaParaRechazar.id, {
-      estado: 'rechazada',
-    });
+    await ejecutar(() => rechazar(citaParaRechazar.id), `Cita #${citaParaRechazar.id} rechazada.`);
 
     setCitaParaRechazar(null);
   }
@@ -87,6 +103,10 @@ function AdminCitas() {
   return (
     <PlantillaAdmin>
       <h1 className="mb-4">Administración de citas</h1>
+
+      {mensaje && <div className="alert alert-success">{mensaje}</div>}
+      {error && <div className="alert alert-danger">{error}</div>}
+      {errorLista && <div className="alert alert-danger">{errorLista}</div>}
 
       <div className="row align-items-end mb-3">
         <div className="col-12 col-md-4">
@@ -211,18 +231,15 @@ function AdminCitas() {
         </section>
       )}
 
-      <TablaCitas
-        citas={visibles}
-        onConfirmar={confirmar}
-        onProponer={iniciarPropuesta}
-        onCancelar={iniciarRechazo}
-      />
-
-      {citas.length > 0 && (
-        <p className="small text-muted mt-3">
-          Las citas de esta versión de prueba se guardan
-          en el navegador de este dispositivo.
-        </p>
+      {cargando ? (
+        <p role="status">Cargando citas...</p>
+      ) : (
+        <TablaCitas
+          citas={visibles}
+          onConfirmar={confirmar}
+          onProponer={iniciarPropuesta}
+          onCancelar={iniciarRechazo}
+        />
       )}
     </PlantillaAdmin>
   );

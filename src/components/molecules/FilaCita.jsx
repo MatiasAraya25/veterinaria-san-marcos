@@ -1,12 +1,15 @@
 import Boton from '../atoms/Boton';
 import EtiquetaEstadoCita from '../atoms/EtiquetaEstadoCita';
 
+const ESTADOS_ACTIVOS = ['pendiente', 'confirmada', 'reprogramada'];
+
 function FilaCita({
   cita,
   mostrarAcciones = false,
   onConfirmar,
   onProponer,
   onCancelar,
+  onCancelarPropia,
 }) {
   return (
     <tr>
@@ -42,6 +45,14 @@ function FilaCita({
               onClick={() => onCancelar?.(cita)}
             />
           </div>
+        </td>
+      )}
+
+      {onCancelarPropia && (
+        <td>
+          {ESTADOS_ACTIVOS.includes(cita.estado) && (
+            <Boton texto="Cancelar" variante="outline-danger" onClick={() => onCancelarPropia(cita)} />
+          )}
         </td>
       )}
     </tr>

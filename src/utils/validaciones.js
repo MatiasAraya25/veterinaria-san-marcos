@@ -14,7 +14,7 @@ export function validarCorreo(valor) {
 }
 
 export function validarClave(valor) {
-  if (!valor || valor.length < 6) return 'La contraseña debe tener al menos 6 caracteres'
+  if (!valor || valor.length < 8) return 'La contraseña debe tener al menos 8 caracteres'
   return ''
 }
 

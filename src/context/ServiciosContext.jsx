@@ -1,32 +1,49 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import * as servicioService from '../services/servicioService'
+import { obtenerMensajeError } from '../services/api'
 
 const ServiciosContext = createContext(null)
 
 export function ServiciosProvider({ children }) {
-  const [servicios, setServicios] = useState(() => servicioService.listarServicios())
+  const [servicios, setServicios] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
 
-  function crear(datos) {
-    servicioService.crearServicio(datos)
-    setServicios(servicioService.listarServicios())
+  async function recargar() {
+    setCargando(true)
+    setError('')
+    try {
+      setServicios(await servicioService.listarServicios())
+    } catch (e) {
+      setError(obtenerMensajeError(e))
+    } finally {
+      setCargando(false)
+    }
   }
 
-  function actualizar(codigo, cambios) {
-    servicioService.actualizarServicio(codigo, cambios)
-    setServicios(servicioService.listarServicios())
+  useEffect(() => {
+    recargar()
+  }, [])
+
+  async function crear(dto) {
+    const creado = await servicioService.crearServicio(dto)
+    setServicios((anteriores) => [...anteriores, creado])
+    return creado
   }
 
-  function eliminar(codigo) {
-    servicioService.eliminarServicio(codigo)
-    setServicios(servicioService.listarServicios())
+  async function actualizar(codigo, dto) {
+    const actualizado = await servicioService.actualizarServicio(codigo, dto)
+    setServicios((anteriores) => anteriores.map((s) => (s.codigo === codigo ? actualizado : s)))
+    return actualizado
   }
 
-  function recargar() {
-    setServicios(servicioService.listarServicios())
+  async function eliminar(codigo) {
+    await servicioService.eliminarServicio(codigo)
+    setServicios((anteriores) => anteriores.filter((s) => s.codigo !== codigo))
   }
 
   return (
-    <ServiciosContext.Provider value={{ servicios, crear, actualizar, eliminar, recargar }}>
+    <ServiciosContext.Provider value={{ servicios, cargando, error, crear, actualizar, eliminar, recargar }}>
       {children}
     </ServiciosContext.Provider>
   )
