@@ -18,10 +18,14 @@ function CampoFormulario(props) {
           placeholder={props.placeholder}
           value={props.value}
           onChange={props.onChange}
+          maxLength={props.maxLength}
+          autoComplete={props.autoComplete}
+          list={props.list}
           invalido={hayError}/>
       )}
 
-      {hayError && <small className="error-msg">{props.error}</small>}
+      {props.ayuda && !hayError && <small className="form-text text-muted">{props.ayuda}</small>}
+      {hayError && <small id={props.id ? `${props.id}-error` : undefined} className="error-msg">{props.error}</small>}
     </div>
   )
 }

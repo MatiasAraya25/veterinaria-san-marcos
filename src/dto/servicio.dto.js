@@ -1,11 +1,12 @@
-export function servicioRequestDto(formulario) {
+export function servicioSolicitudDto(formulario) {
   return {
     codigo: formulario.codigo.trim().toUpperCase(),
-    categoria: formulario.categoria,
+    categoriaId: Number(formulario.categoriaId),
     nombre: formulario.nombre.trim(),
     especie: formulario.especie,
     duracion: formulario.duracion.trim(),
     precio: Number(formulario.precio),
     observaciones: (formulario.observaciones || '').trim(),
+    destacado: Boolean(formulario.destacado),
   }
 }

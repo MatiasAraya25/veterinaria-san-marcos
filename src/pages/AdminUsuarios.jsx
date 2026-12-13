@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Row, Col } from 'react-bootstrap'
 import PlantillaAdmin from '../components/templates/PlantillaAdmin'
 import FormularioUsuario from '../components/organisms/FormularioUsuario'
 import TablaUsuarios from '../components/organisms/TablaUsuarios'
 import Boton from '../components/atoms/Boton'
-import { useAuth } from '../context/AuthContext'
+import { useAutenticacion } from '../context/AutenticacionContext'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { obtenerMensajeError } from '../services/api'
 import * as usuarioService from '../services/usuarioService'
 
 export default function AdminUsuarios() {
-  const { usuario: yo } = useAuth()
+  const navegar = useNavigate()
+  const { usuario: yo } = useAutenticacion()
   const [usuarios, setUsuarios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [enEdicion, setEnEdicion] = useState(null)
@@ -95,7 +97,7 @@ export default function AdminUsuarios() {
             key={claveFormulario}
             usuario={enEdicion}
             esPropio={Boolean(enEdicion && yo && enEdicion.id === yo.id)}
-            onSubmit={guardar}
+            onGuardar={guardar}
             onCancelar={enEdicion ? () => setEnEdicion(null) : undefined}
           />
         </Col>
@@ -108,6 +110,7 @@ export default function AdminUsuarios() {
               idPropio={yo?.id}
               onEditar={setEnEdicion}
               onDesactivar={setPorDesactivar}
+              onVerCitas={(u) => navegar(`/admin/citas?usuarioId=${u.id}&nombre=${encodeURIComponent(u.nombre)}`)}
             />
           )}
         </Col>

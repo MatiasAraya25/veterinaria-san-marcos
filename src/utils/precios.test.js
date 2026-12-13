@@ -15,7 +15,7 @@ describe('calcularPrecioCita', () => {
     expect(calcularPrecioCita(consultaGeneral, '20:00')).toBe(15000)
   })
 
-  it('FALLA A PROPÓSITO: espera que una urgencia a las 19:00 no tenga recargo', () => {
-    expect(calcularPrecioCita(consultaUrgencia, '19:00')).toBe(25000)
+  it('cobra recargo a una urgencia a las 19:00 porque ya es fuera de horario', () => {
+    expect(calcularPrecioCita(consultaUrgencia, '19:00')).toBe(35000)
   })
 })

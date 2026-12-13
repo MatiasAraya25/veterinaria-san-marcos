@@ -2,49 +2,61 @@ import { useNavigate, useParams } from 'react-router-dom'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
 import ListaServicios from '../components/organisms/ListaServicios'
 import Boton from '../components/atoms/Boton'
-import { categorias } from '../data/categorias'
+import { useCategorias } from '../context/CategoriasContext'
 import { useServicios } from '../context/ServiciosContext'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 
-
 export default function Categorias() {
-  const navigate = useNavigate()
-  const params = useParams()
-  const { servicios } = useServicios()
+  const navegar = useNavigate()
+  const parametros = useParams()
+  const { servicios, cargando } = useServicios()
+  const { activas, error } = useCategorias()
 
   let visibles = servicios
   let titulo = 'Categorías de servicios'
+  let descripcion = ''
 
-  if (params.nombre) {
-    visibles = servicios.filter((s) => s.categoria === params.nombre)
-    titulo = params.nombre
+  if (parametros.nombre) {
+    visibles = servicios.filter((s) => s.categoria === parametros.nombre)
+    titulo = parametros.nombre
+    descripcion = activas.find((c) => c.nombre === parametros.nombre)?.descripcion || ''
   }
-  if (params.texto) {
-    const buscado = params.texto.toLowerCase()
+  if (parametros.texto) {
+    const buscado = parametros.texto.toLowerCase()
     visibles = servicios.filter((s) => s.nombre.toLowerCase().includes(buscado))
-    titulo = `Resultados para "${params.texto}"`
+    titulo = `Resultados para "${parametros.texto}"`
   }
 
   useTituloPagina(titulo)
 
   return (
     <PlantillaPublica>
-      <h1 className="mb-4">{titulo}</h1>
+      <h1 className="mb-2">{titulo}</h1>
+      {descripcion && <p className="lead">{descripcion}</p>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      <div className="d-flex flex-wrap gap-2 mb-4">
-        {categorias.map((c) => (
+      <div className="d-flex flex-wrap gap-2 my-4">
+        <Boton
+          texto="Todas"
+          variante={!parametros.nombre ? 'primary' : 'outline-primary'}
+          onClick={() => navegar('/categorias')}/>
+        {activas.map((c) => (
           <Boton
-            key={c}
-            texto={c}
-            variante={c === params.nombre ? 'primary' : 'outline-primary'}
-            onClick={() => navigate(`/categoria/${c}`)}/>
+            key={c.id}
+            texto={`${c.nombre} (${c.cantidadServicios})`}
+            variante={c.nombre === parametros.nombre ? 'primary' : 'outline-primary'}
+            onClick={() => navegar(`/categoria/${encodeURIComponent(c.nombre)}`)}/>
         ))}
       </div>
 
-      <ListaServicios
-        servicios={visibles}
-        onSolicitar={(codigo) => navigate(`/solicitar-cita/${codigo}`)}
-        onVerDetalle={(codigo) => navigate(`/servicios/${codigo}`)}/>
+      {cargando ? (
+        <p role="status">Cargando servicios...</p>
+      ) : (
+        <ListaServicios
+          servicios={visibles}
+          onSolicitar={(codigo) => navegar(`/solicitar-cita/${codigo}`)}
+          onVerDetalle={(codigo) => navegar(`/servicios/${codigo}`)}/>
+      )}
     </PlantillaPublica>
   )
 }

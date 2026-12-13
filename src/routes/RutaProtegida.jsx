@@ -1,9 +1,9 @@
 import { Navigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAutenticacion } from '../context/AutenticacionContext'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
 
 export default function RutaProtegida({ roles, children }) {
-  const { usuario, verificando } = useAuth()
+  const { usuario, verificando } = useAutenticacion()
 
   if (verificando) {
     return (
@@ -13,7 +13,7 @@ export default function RutaProtegida({ roles, children }) {
     )
   }
 
-  if (!usuario) return <Navigate to="/login" replace />
+  if (!usuario) return <Navigate to="/iniciar-sesion" replace />
 
   if (roles && !roles.includes(usuario.rol)) {
     return (

@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import * as citaService from '../services/citaService'
 import { obtenerMensajeError } from '../services/api'
-import { useAuth } from './AuthContext'
+import { useAutenticacion } from './AutenticacionContext'
 
 const CitasContext = createContext(null)
 
 export function CitasProvider({ children }) {
-  const { usuario, esPersonal } = useAuth()
+  const { usuario, esPersonal } = useAutenticacion()
   const [citas, setCitas] = useState([])
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
@@ -58,9 +58,13 @@ export function CitasProvider({ children }) {
     return reemplazar(await citaService.cancelarCita(id))
   }
 
+  async function aceptar(id) {
+    return reemplazar(await citaService.aceptarHorario(id))
+  }
+
   return (
     <CitasContext.Provider
-      value={{ citas, cargando, error, crear, confirmar, rechazar, reprogramar, cancelar, recargar }}>
+      value={{ citas, cargando, error, crear, confirmar, rechazar, reprogramar, cancelar, aceptar, recargar }}>
       {children}
     </CitasContext.Provider>
   )

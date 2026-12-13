@@ -168,3 +168,37 @@ footer.bg-dark {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+
+.progress-bar {
+  background-color: var(--color-primario);
+}
+
+.formulario-atencion textarea {
+  min-height: 5rem;
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .formulario-atencion .form-control,
+  .formulario-atencion .form-select {
+    min-height: 2.75rem;
+    font-size: 1.05rem;
+  }
+
+  .formulario-atencion .btn {
+    padding: 0.6rem 1.5rem;
+  }
+}
+
+@media print {
+  .no-imprimir,
+  .navbar-clinica,
+  .etiqueta-admin,
+  footer {
+    display: none !important;
+  }
+
+  .comprobante {
+    border: none;
+  }
+}

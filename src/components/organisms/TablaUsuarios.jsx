@@ -36,6 +36,9 @@ function TablaUsuarios(props) {
               <td>
                 <div className="d-flex gap-2">
                   <Boton texto="Editar" variante="outline-primary" onClick={() => props.onEditar(u)} />
+                  {u.rol === 'CLIENTE' && props.onVerCitas && (
+                    <Boton texto="Citas" variante="outline-secondary" onClick={() => props.onVerCitas(u)} />
+                  )}
                   {u.activo && u.id !== props.idPropio && (
                     <Boton texto="Desactivar" variante="outline-danger" onClick={() => props.onDesactivar(u)} />
                   )}

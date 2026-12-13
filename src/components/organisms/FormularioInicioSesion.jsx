@@ -2,9 +2,9 @@ import { useState } from 'react'
 import CampoFormulario from '../molecules/CampoFormulario'
 import Boton from '../atoms/Boton'
 import { validarCorreo, validarClave, hayErrores } from '../../utils/validaciones'
-import { loginRequestDto } from '../../dto/usuario.dto'
+import { inicioSesionSolicitudDto } from '../../dto/usuario.dto'
 
-function FormularioLogin(props) {
+function FormularioInicioSesion(props) {
   const [email, setEmail] = useState('')
   const [clave, setClave] = useState('')
   const [errores, setErrores] = useState({})
@@ -19,7 +19,7 @@ function FormularioLogin(props) {
     setErrores(nuevosErrores)
     if (hayErrores(nuevosErrores)) return
 
-    props.onEnviar(loginRequestDto({ email, clave }))
+    props.onEnviar(inicioSesionSolicitudDto({ email, clave }))
   }
 
   return (
@@ -27,7 +27,7 @@ function FormularioLogin(props) {
       <h2 className="h4 mb-3">Iniciar sesión</h2>
 
       <CampoFormulario
-        id="login-email"
+        id="sesion-email"
         etiqueta="Correo electrónico"
         type="email"
         placeholder="nombre@correo.cl"
@@ -36,7 +36,7 @@ function FormularioLogin(props) {
         error={errores.email}/>
 
       <CampoFormulario
-        id="login-clave"
+        id="sesion-clave"
         etiqueta="Contraseña"
         type="password"
         value={clave}
@@ -48,4 +48,4 @@ function FormularioLogin(props) {
   )
 }
 
-export default FormularioLogin
+export default FormularioInicioSesion

@@ -18,7 +18,7 @@ function validar(valores, esEdicion) {
   }
 }
 
-function FormularioUsuario({ usuario, esPropio = false, onSubmit, onCancelar }) {
+function FormularioUsuario({ usuario, esPropio = false, onGuardar, onCancelar }) {
   const esEdicion = Boolean(usuario)
   const [valores, setValores] = useState({ ...VACIO, ...usuario, clave: '' })
   const [errores, setErrores] = useState({})
@@ -32,7 +32,7 @@ function FormularioUsuario({ usuario, esPropio = false, onSubmit, onCancelar }) 
     setErrores(nuevosErrores)
     if (hayErrores(nuevosErrores)) return
 
-    onSubmit?.(esEdicion ? usuarioEdicionDto(valores) : usuarioNuevoDto(valores))
+    onGuardar?.(esEdicion ? usuarioEdicionDto(valores) : usuarioNuevoDto(valores))
   }
 
   return (

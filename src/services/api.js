@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-export const authApi = axios.create({
+export const autenticacionApi = axios.create({
   baseURL: import.meta.env.VITE_AUTH_URL || 'http://localhost:8081/api',
   timeout: 10000,
 })
@@ -37,14 +37,18 @@ export function hayTokenGuardado() {
   return token !== null
 }
 
+export function obtenerToken() {
+  return token
+}
+
 export function avisarCuandoVenzaLaSesion(funcion) {
   alVencerSesion = funcion
 }
 
-for (const instancia of [authApi, clinicaApi]) {
-  instancia.interceptors.request.use((config) => {
-    if (token) config.headers.Authorization = `Bearer ${token}`
-    return config
+for (const instancia of [autenticacionApi, clinicaApi]) {
+  instancia.interceptors.request.use((configuracion) => {
+    if (token) configuracion.headers.Authorization = `Bearer ${token}`
+    return configuracion
   })
 
   instancia.interceptors.response.use(

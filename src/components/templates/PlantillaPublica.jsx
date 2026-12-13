@@ -1,36 +1,36 @@
-
 import {useNavigate} from "react-router-dom";
-import Navbar from "../organisms/Navbar";
-import Footer from "../organisms/Footer";
-import {categorias} from "../../data/categorias";
-import {useAuth} from "../../context/AuthContext";
+import BarraNavegacion from "../organisms/BarraNavegacion";
+import PiePagina from "../organisms/PiePagina";
+import {useAutenticacion} from "../../context/AutenticacionContext";
+import {useCategorias} from "../../context/CategoriasContext";
 
 function PlantillaPublica({ children }) {
-  const navigate = useNavigate();
-  const { usuario, esAdmin, esPersonal, cerrarSesion } = useAuth();
+  const navegar = useNavigate();
+  const { usuario, esAdmin, esPersonal, cerrarSesion } = useAutenticacion();
+  const { activas } = useCategorias();
 
   function salir() {
     cerrarSesion();
-    navigate("/");
+    navegar("/");
   }
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      <Navbar
-        categorias={categorias}
+      <BarraNavegacion
+        categorias={activas.map((c) => c.nombre)}
         usuario={usuario}
         esAdmin={esAdmin}
         esPersonal={esPersonal}
         onCerrarSesion={salir}
-        onNavegar={navigate}
+        onNavegar={navegar}
         onBuscar={(texto) =>
-          navigate(`/buscar/${encodeURIComponent(texto)}`)
+          navegar(`/buscar/${encodeURIComponent(texto)}`)
         }
       />
       <main className="container flex-grow-1 py-4">
         {children}
       </main>
-      <Footer />
+      <PiePagina onNavegar={navegar} />
     </div>
   );
 }

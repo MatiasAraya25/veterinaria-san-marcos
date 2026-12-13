@@ -6,14 +6,14 @@ import { useServicios } from '../context/ServiciosContext'
 import { formatoCLP } from '../utils/formato'
 
 export default function DetalleServicio() {
-  const navigate = useNavigate()
-  const params = useParams()
+  const navegar = useNavigate()
+  const parametros = useParams()
   const { servicios, cargando } = useServicios()
-  const servicio = servicios.find((s) => s.codigo === params.codigo)
+  const servicio = servicios.find((s) => s.codigo === parametros.codigo)
 
   function ir(evento, ruta) {
     evento.preventDefault()
-    navigate(ruta)
+    navegar(ruta)
   }
 
   if (cargando) {
@@ -24,8 +24,8 @@ export default function DetalleServicio() {
     return (
       <PlantillaPublica>
         <h1 className="h3">Servicio no encontrado</h1>
-        <p>No existe un servicio con el código "{params.codigo}".</p>
-        <Boton texto="Ir a servicios" onClick={() => navigate('/servicios')} />
+        <p>No existe un servicio con el código "{parametros.codigo}".</p>
+        <Boton texto="Ir a servicios" onClick={() => navegar('/servicios')} />
       </PlantillaPublica>
     )
   }
@@ -73,8 +73,8 @@ export default function DetalleServicio() {
           </dl>
 
           <footer className="d-flex gap-2">
-            <Boton texto="Solicitar cita" onClick={() => navigate(`/solicitar-cita/${codigo}`)} />
-            <Boton texto="Volver" variante="outline-secondary" onClick={() => navigate(-1)} />
+            <Boton texto="Solicitar cita" onClick={() => navegar(`/solicitar-cita/${codigo}`)} />
+            <Boton texto="Volver" variante="outline-secondary" onClick={() => navegar(-1)} />
           </footer>
         </div>
       </article>

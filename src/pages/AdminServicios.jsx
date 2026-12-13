@@ -5,11 +5,13 @@ import FormularioServicio from '../components/organisms/FormularioServicio'
 import TablaServicios from '../components/organisms/TablaServicios'
 import Boton from '../components/atoms/Boton'
 import { useServicios } from '../context/ServiciosContext'
+import { useCategorias } from '../context/CategoriasContext'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { obtenerMensajeError } from '../services/api'
 
 export default function AdminServicios() {
   const { servicios, cargando, error: errorLista, crear, actualizar, eliminar } = useServicios()
+  const { categorias, recargar: recargarCategorias } = useCategorias()
   const [enEdicion, setEnEdicion] = useState(null)
   const [porEliminar, setPorEliminar] = useState(null)
   const [mensaje, setMensaje] = useState('')
@@ -31,6 +33,7 @@ export default function AdminServicios() {
         setMensaje(`Servicio "${dto.nombre}" creado.`)
       }
       setGuardados((anterior) => anterior + 1)
+      recargarCategorias()
     } catch (e) {
       setError(obtenerMensajeError(e))
     }
@@ -43,6 +46,7 @@ export default function AdminServicios() {
       await eliminar(porEliminar.codigo)
       setMensaje(`Servicio "${porEliminar.nombre}" eliminado.`)
       if (enEdicion && enEdicion.codigo === porEliminar.codigo) setEnEdicion(null)
+      recargarCategorias()
     } catch (e) {
       setError(obtenerMensajeError(e))
     }
@@ -75,8 +79,9 @@ export default function AdminServicios() {
           <FormularioServicio
             key={claveFormulario}
             servicio={enEdicion}
+            categorias={categorias}
             codigosExistentes={servicios.map((s) => s.codigo)}
-            onSubmit={guardar}
+            onGuardar={guardar}
             onCancelar={enEdicion ? () => setEnEdicion(null) : undefined}
           />
         </Col>
