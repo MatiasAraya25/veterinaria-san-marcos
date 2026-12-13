@@ -70,10 +70,10 @@ export default function AdminCategorias() {
           ¿Seguro que quieres eliminar "{porEliminar?.nombre}"? Si tiene servicios asociados, el sistema no lo
           permitirá: primero hay que moverlos a otra categoría o desactivarla.
         </Modal.Body>
-        <Modal.PiePagina>
+        <Modal.Footer>
           <Boton texto="Cancelar" variante="secondary" onClick={() => setPorEliminar(null)}/>
           <Boton texto="Sí, eliminar" variante="danger" onClick={confirmarEliminacion}/>
-        </Modal.PiePagina>
+        </Modal.Footer>
       </Modal>
 
       <Row className="g-4">
