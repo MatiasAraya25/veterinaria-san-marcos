@@ -15,6 +15,11 @@ export async function actualizarUsuario(id, dto) {
   return respuesta.data
 }
 
+export async function obtenerResumenUsuarios() {
+  const respuesta = await autenticacionApi.get('/usuarios/resumen')
+  return respuesta.data
+}
+
 export async function desactivarUsuario(id) {
   await autenticacionApi.delete(`/usuarios/${id}`)
 }
