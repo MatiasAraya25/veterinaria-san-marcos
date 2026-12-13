@@ -1,9 +1,10 @@
 export function citaSolicitudDto(formulario) {
   return {
-    mascota: formulario.mascota.trim(),
+    mascotaId: Number(formulario.mascotaId),
     codigoServicio: formulario.codigoServicio,
     fecha: formulario.fecha,
     hora: formulario.hora,
+    motivo: formulario.motivo.trim(),
   }
 }
 

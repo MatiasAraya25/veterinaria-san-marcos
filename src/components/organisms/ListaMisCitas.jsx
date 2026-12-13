@@ -1,10 +1,10 @@
 import FilaCita from '../molecules/FilaCita';
 import Boton from '../atoms/Boton';
 
-function ListaMisCitas({ citas = [], onSolicitar, onCancelar }) {
+function ListaMisCitas({ citas = [], onSolicitar, onCancelar, onVerComprobante, onAceptar }) {
   return (
     <section aria-labelledby="titulo-mis-citas">
-      <h2 id="titulo-mis-citas" className="h4 mb-3">Mis citas</h2>
+      <h2 id="titulo-mis-citas" className="h4 mb-3">Historial de mis citas</h2>
 
       {citas.length === 0 ? (
         <div className="alert alert-info">
@@ -17,7 +17,7 @@ function ListaMisCitas({ citas = [], onSolicitar, onCancelar }) {
             <caption className="visually-hidden">Listado de tus citas y su estado</caption>
             <thead>
               <tr>
-                <th scope="col">N°</th>
+                <th scope="col">Comprobante</th>
                 <th scope="col">Mascota</th>
                 <th scope="col">Servicio</th>
                 <th scope="col">Fecha</th>
@@ -28,7 +28,13 @@ function ListaMisCitas({ citas = [], onSolicitar, onCancelar }) {
             </thead>
             <tbody>
               {citas.map((cita) => (
-                <FilaCita key={cita.id} cita={cita} onCancelarPropia={onCancelar} />
+                <FilaCita
+                  key={cita.id}
+                  cita={cita}
+                  onCancelarPropia={onCancelar}
+                  onVerComprobante={onVerComprobante}
+                  onAceptar={onAceptar}
+                />
               ))}
             </tbody>
           </table>

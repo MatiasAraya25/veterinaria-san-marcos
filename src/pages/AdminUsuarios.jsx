@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Row, Col } from 'react-bootstrap'
 import PlantillaAdmin from '../components/templates/PlantillaAdmin'
 import FormularioUsuario from '../components/organisms/FormularioUsuario'
@@ -10,6 +11,7 @@ import { obtenerMensajeError } from '../services/api'
 import * as usuarioService from '../services/usuarioService'
 
 export default function AdminUsuarios() {
+  const navegar = useNavigate()
   const { usuario: yo } = useAutenticacion()
   const [usuarios, setUsuarios] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -108,6 +110,7 @@ export default function AdminUsuarios() {
               idPropio={yo?.id}
               onEditar={setEnEdicion}
               onDesactivar={setPorDesactivar}
+              onVerCitas={(u) => navegar(`/admin/citas?usuarioId=${u.id}&nombre=${encodeURIComponent(u.nombre)}`)}
             />
           )}
         </Col>

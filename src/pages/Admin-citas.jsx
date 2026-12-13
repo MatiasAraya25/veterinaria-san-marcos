@@ -1,37 +1,63 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Modal } from 'react-bootstrap';
 import PlantillaAdmin from '../components/templates/PlantillaAdmin';
 import TablaCitas from '../components/organisms/TablaCitas';
 import CampoTexto from '../components/atoms/CampoTexto';
 import Selector from '../components/atoms/Selector';
 import Boton from '../components/atoms/Boton';
 import { useCitas } from '../context/CitasContext';
+import { useTituloPagina } from '../hooks/useTituloPagina';
 import { obtenerMensajeError } from '../services/api';
+import { listarCitasDeUsuario, obtenerHorasLibres } from '../services/citaService';
 import { reprogramarSolicitudDto } from '../dto/cita.dto';
-
-const HORAS_DISPONIBLES = [
-  '09:00', '10:00', '11:00', '12:00',
-  '15:00', '16:00', '17:00', '18:00',
-  '19:00', '20:00', '21:00',
-];
-
-function hoyISO() {
-  const fecha = new Date();
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const dia = String(fecha.getDate()).padStart(2, '0');
-
-  return `${fecha.getFullYear()}-${mes}-${dia}`;
-}
+import { hoyISO } from '../utils/fechas';
 
 function AdminCitas() {
+  const navegar = useNavigate();
+  const [parametros, setParametros] = useSearchParams();
+  const usuarioId = parametros.get('usuarioId');
+  const nombreUsuario = parametros.get('nombre');
   const { citas, cargando, error: errorLista, confirmar: confirmarCita, rechazar, reprogramar } = useCitas();
 
-  const [filtro, setFiltro] = useState('todas');
+  const [historialUsuario, setHistorialUsuario] = useState(null);
+  const [filtroEstado, setFiltroEstado] = useState('todas');
+  const [filtroFecha, setFiltroFecha] = useState('');
+  const [filtroTexto, setFiltroTexto] = useState('');
   const [citaPropuesta, setCitaPropuesta] = useState(null);
   const [fechaPropuesta, setFechaPropuesta] = useState('');
   const [horaPropuesta, setHoraPropuesta] = useState('');
+  const [horasLibres, setHorasLibres] = useState([]);
+  const [errorModal, setErrorModal] = useState('');
   const [citaParaRechazar, setCitaParaRechazar] = useState(null);
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
+
+  useTituloPagina('Agenda de citas');
+
+  useEffect(() => {
+    if (!usuarioId) {
+      setHistorialUsuario(null);
+      return;
+    }
+    let activo = true;
+    listarCitasDeUsuario(usuarioId)
+      .then((datos) => { if (activo) setHistorialUsuario(datos); })
+      .catch((e) => { if (activo) setError(obtenerMensajeError(e)); });
+    return () => { activo = false; };
+  }, [usuarioId, citas]);
+
+  useEffect(() => {
+    if (!citaPropuesta || !fechaPropuesta) {
+      setHorasLibres([]);
+      return;
+    }
+    let activo = true;
+    obtenerHorasLibres(fechaPropuesta, citaPropuesta.codigoServicio)
+      .then((libres) => { if (activo) setHorasLibres(libres); })
+      .catch((e) => { if (activo) setErrorModal(obtenerMensajeError(e)); });
+    return () => { activo = false; };
+  }, [citaPropuesta, fechaPropuesta]);
 
   async function ejecutar(accion, textoExito) {
     setMensaje('');
@@ -47,189 +73,178 @@ function AdminCitas() {
   }
 
   function confirmar(cita) {
-    ejecutar(() => confirmarCita(cita.id), `Cita #${cita.id} confirmada.`);
+    ejecutar(() => confirmarCita(cita.id), `Cita ${cita.comprobante || cita.id} de ${cita.mascota} confirmada.`);
   }
 
   function iniciarPropuesta(cita) {
     setCitaPropuesta(cita);
-    setFechaPropuesta(cita.fecha || hoyISO());
-    setHoraPropuesta(cita.hora || '');
-    setCitaParaRechazar(null);
+    setFechaPropuesta(cita.fecha >= hoyISO() ? cita.fecha : hoyISO());
+    setHoraPropuesta('');
+    setErrorModal('');
+  }
+
+  function cerrarPropuesta() {
+    setCitaPropuesta(null);
+    setFechaPropuesta('');
+    setHoraPropuesta('');
+    setErrorModal('');
   }
 
   async function guardarPropuesta(e) {
     e.preventDefault();
-
-    if (!citaPropuesta || !fechaPropuesta || !horaPropuesta) {
+    if (!fechaPropuesta || !horaPropuesta) {
+      setErrorModal('Selecciona la nueva fecha y una hora libre.');
       return;
     }
-
-    if (fechaPropuesta < hoyISO()) {
-      return;
+    setErrorModal('');
+    try {
+      await reprogramar(citaPropuesta.id, reprogramarSolicitudDto(fechaPropuesta, horaPropuesta));
+      setMensaje(`Se propuso el ${fechaPropuesta} a las ${horaPropuesta} para la cita de ${citaPropuesta.mascota}.`);
+      cerrarPropuesta();
+    } catch (excepcion) {
+      setErrorModal(obtenerMensajeError(excepcion));
     }
-
-    const exito = await ejecutar(
-      () => reprogramar(citaPropuesta.id, reprogramarSolicitudDto(fechaPropuesta, horaPropuesta)),
-      `Se propuso un nuevo horario para la cita #${citaPropuesta.id}.`
-    );
-
-    if (exito) {
-      setCitaPropuesta(null);
-      setFechaPropuesta('');
-      setHoraPropuesta('');
-    }
-  }
-
-  function iniciarRechazo(cita) {
-    setCitaParaRechazar(cita);
-    setCitaPropuesta(null);
   }
 
   async function confirmarRechazo() {
-    if (!citaParaRechazar) {
-      return;
-    }
-
-    await ejecutar(() => rechazar(citaParaRechazar.id), `Cita #${citaParaRechazar.id} rechazada.`);
-
+    const cita = citaParaRechazar;
     setCitaParaRechazar(null);
+    await ejecutar(() => rechazar(cita.id), `Solicitud ${cita.comprobante || cita.id} rechazada.`);
   }
 
-  const visibles =
-    filtro === 'todas'
-      ? citas
-      : citas.filter((cita) => cita.estado === filtro);
+  function verTodaLaAgenda() {
+    setParametros({});
+  }
+
+  const base = historialUsuario ?? citas;
+  const texto = filtroTexto.trim().toLowerCase();
+  const visibles = base
+    .filter((cita) => filtroEstado === 'todas' || cita.estado === filtroEstado)
+    .filter((cita) => !filtroFecha || cita.fecha === filtroFecha)
+    .filter((cita) => !texto
+      || cita.mascota.toLowerCase().includes(texto)
+      || (cita.clienteNombre || '').toLowerCase().includes(texto));
+  const pendientes = citas.filter((c) => c.estado === 'pendiente').length;
 
   return (
     <PlantillaAdmin>
-      <h1 className="mb-4">Administración de citas</h1>
+      <h1 className="mb-2">{usuarioId ? `Historial de citas de ${nombreUsuario || 'usuario'}` : 'Agenda de citas'}</h1>
+      {usuarioId ? (
+        <div className="mb-3">
+          <Boton texto="Ver toda la agenda" variante="outline-secondary" onClick={verTodaLaAgenda} />
+        </div>
+      ) : (
+        <p className="text-muted">{pendientes} solicitud(es) pendiente(s) de confirmar.</p>
+      )}
 
-      {mensaje && <div className="alert alert-success">{mensaje}</div>}
-      {error && <div className="alert alert-danger">{error}</div>}
+      {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {errorLista && <div className="alert alert-danger">{errorLista}</div>}
 
-      <div className="row align-items-end mb-3">
+      <div className="row g-3 align-items-end mb-3">
         <div className="col-12 col-md-4">
-          <label className="form-label" htmlFor="filtro-estado">
-            Filtrar por estado
-          </label>
+          <label className="form-label" htmlFor="filtro-fecha">Fecha</label>
+          <div className="d-flex gap-2">
+            <CampoTexto
+              id="filtro-fecha"
+              type="date"
+              value={filtroFecha}
+              onChange={(e) => setFiltroFecha(e.target.value)}
+            />
+            <Boton texto="Hoy" variante="outline-secondary" onClick={() => setFiltroFecha(hoyISO())} />
+          </div>
+        </div>
 
+        <div className="col-12 col-md-3">
+          <label className="form-label" htmlFor="filtro-estado">Estado</label>
           <select
             id="filtro-estado"
             className="form-select"
-            value={filtro}
-            onChange={(e) => setFiltro(e.target.value)}
+            value={filtroEstado}
+            onChange={(e) => setFiltroEstado(e.target.value)}
           >
-            <option value="todas">Todas las citas</option>
+            <option value="todas">Todos los estados</option>
             <option value="pendiente">Pendientes</option>
             <option value="confirmada">Confirmadas</option>
-            <option value="reprogramada">Reprogramadas</option>
+            <option value="reprogramada">Reagendadas</option>
             <option value="rechazada">Rechazadas</option>
             <option value="cancelada">Canceladas</option>
           </select>
         </div>
 
-        <div className="col mt-3 mt-md-0 text-md-end">
-          <span className="text-muted">
-            Total: {citas.length} solicitud(es)
-          </span>
+        <div className="col-12 col-md-3">
+          <label className="form-label" htmlFor="filtro-texto">Mascota o dueño</label>
+          <CampoTexto
+            id="filtro-texto"
+            placeholder="Buscar"
+            value={filtroTexto}
+            onChange={(e) => setFiltroTexto(e.target.value)}
+          />
+        </div>
+
+        <div className="col-12 col-md-2">
+          <Boton
+            texto="Limpiar"
+            variante="outline-secondary"
+            onClick={() => { setFiltroFecha(''); setFiltroEstado('todas'); setFiltroTexto(''); }}
+          />
         </div>
       </div>
 
-      {citaPropuesta && (
-        <section className="card mb-4">
-          <div className="card-body">
-            <h2 className="h5">Proponer nuevo horario</h2>
-
+      <Modal show={Boolean(citaPropuesta)} onHide={cerrarPropuesta} centered>
+        <form onSubmit={guardarPropuesta} noValidate>
+          <Modal.Header closeButton>
+            <Modal.Title>Reagendar cita</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
             <p>
-              Cita #{citaPropuesta.id} — {citaPropuesta.mascota}
+              {citaPropuesta?.mascota} · {citaPropuesta?.servicio}<br />
+              <span className="text-muted small">Horario actual: {citaPropuesta?.fecha} a las {citaPropuesta?.hora}</span>
             </p>
+            {errorModal && <div className="alert alert-danger" role="alert">{errorModal}</div>}
 
-            <form onSubmit={guardarPropuesta}>
-              <div className="mb-3">
-                <label
-                  className="form-label"
-                  htmlFor="fecha-propuesta"
-                >
-                  Nueva fecha
-                </label>
+            <div className="mb-3">
+              <label className="form-label" htmlFor="fecha-propuesta">Nueva fecha</label>
+              <CampoTexto
+                id="fecha-propuesta"
+                type="date"
+                min={hoyISO()}
+                value={fechaPropuesta}
+                onChange={(e) => { setFechaPropuesta(e.target.value); setHoraPropuesta(''); }}
+              />
+            </div>
 
-                <CampoTexto
-                  id="fecha-propuesta"
-                  type="date"
-                  min={hoyISO()}
-                  value={fechaPropuesta}
-                  onChange={(e) =>
-                    setFechaPropuesta(e.target.value)
-                  }
-                />
-              </div>
+            <div className="mb-3">
+              <label className="form-label" htmlFor="hora-propuesta">Nueva hora</label>
+              <Selector
+                id="hora-propuesta"
+                value={horaPropuesta}
+                placeholder={horasLibres.length === 0 ? 'No hay horas libres ese día' : 'Selecciona una hora libre'}
+                opciones={horasLibres}
+                onChange={(e) => setHoraPropuesta(e.target.value)}
+              />
+            </div>
+          </Modal.Body>
+          <Modal.Footer>
+            <Boton texto="Cancelar" variante="secondary" onClick={cerrarPropuesta} />
+            <Boton texto="Proponer horario" type="submit" />
+          </Modal.Footer>
+        </form>
+      </Modal>
 
-              <div className="mb-3">
-                <label
-                  className="form-label"
-                  htmlFor="hora-propuesta"
-                >
-                  Nueva hora
-                </label>
-
-                <Selector
-                  id="hora-propuesta"
-                  value={horaPropuesta}
-                  placeholder="Selecciona una hora"
-                  opciones={HORAS_DISPONIBLES}
-                  onChange={(e) =>
-                    setHoraPropuesta(e.target.value)
-                  }
-                />
-              </div>
-
-              <div className="d-flex gap-2 flex-wrap">
-                <Boton
-                  texto="Guardar propuesta"
-                  variante="primary"
-                  type="submit"
-                  disabled={
-                    !fechaPropuesta ||
-                    !horaPropuesta ||
-                    fechaPropuesta < hoyISO()
-                  }
-                />
-
-                <Boton
-                  texto="Cancelar"
-                  variante="secondary"
-                  onClick={() => setCitaPropuesta(null)}
-                />
-              </div>
-            </form>
-          </div>
-        </section>
-      )}
-
-      {citaParaRechazar && (
-        <section className="alert alert-warning mb-4">
-          <p>
-            ¿Rechazar la solicitud de cita #
-            {citaParaRechazar.id} de{' '}
-            {citaParaRechazar.mascota}?
-          </p>
-
-          <div className="d-flex gap-2 flex-wrap">
-            <Boton
-              texto="Sí, rechazar cita"
-              variante="danger"
-              onClick={confirmarRechazo}
-            />
-
-            <Boton
-              texto="No, volver"
-              variante="secondary"
-              onClick={() => setCitaParaRechazar(null)}
-            />
-          </div>
-        </section>
-      )}
+      <Modal show={Boolean(citaParaRechazar)} onHide={() => setCitaParaRechazar(null)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Rechazar solicitud</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          ¿Rechazar la cita de {citaParaRechazar?.mascota} del {citaParaRechazar?.fecha} a las {citaParaRechazar?.hora}?
+          El dueño verá la cita como no agendada.
+        </Modal.Body>
+        <Modal.Footer>
+          <Boton texto="No, volver" variante="secondary" onClick={() => setCitaParaRechazar(null)} />
+          <Boton texto="Sí, rechazar" variante="danger" onClick={confirmarRechazo} />
+        </Modal.Footer>
+      </Modal>
 
       {cargando ? (
         <p role="status">Cargando citas...</p>
@@ -238,7 +253,9 @@ function AdminCitas() {
           citas={visibles}
           onConfirmar={confirmar}
           onProponer={iniciarPropuesta}
-          onCancelar={iniciarRechazo}
+          onCancelar={setCitaParaRechazar}
+          onVerComprobante={(cita) => navegar(`/cita/${cita.id}`)}
+          onVerFicha={(cita) => navegar(`/mascotas/${cita.mascotaId}`)}
         />
       )}
     </PlantillaAdmin>

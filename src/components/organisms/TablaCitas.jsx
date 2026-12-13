@@ -1,21 +1,22 @@
 import FilaCita from '../molecules/FilaCita';
 
-function TablaCitas({ citas = [], onConfirmar, onProponer, onCancelar }) {
+function TablaCitas({ citas = [], onConfirmar, onProponer, onCancelar, onVerComprobante, onVerFicha }) {
   return (
     <section aria-labelledby="titulo-tabla-citas">
-      <h2 id="titulo-tabla-citas" className="h4 mb-3">Citas solicitadas</h2>
+      <h2 id="titulo-tabla-citas" className="h4 mb-3">Citas</h2>
 
       {citas.length === 0 ? (
-        <div className="alert alert-info">No hay solicitudes de citas registradas.</div>
+        <div className="alert alert-info">No hay citas con esos filtros.</div>
       ) : (
         <div className="table-responsive">
           <table className="table table-striped table-hover align-middle">
             <caption className="visually-hidden">
-              Citas solicitadas con acciones para confirmar, proponer otro horario o rechazar
+              Agenda de citas con acciones para confirmar, reagendar o rechazar
             </caption>
             <thead className="table-dark">
               <tr>
-                <th scope="col">ID</th>
+                <th scope="col">Comprobante</th>
+                <th scope="col">Dueño</th>
                 <th scope="col">Mascota</th>
                 <th scope="col">Servicio</th>
                 <th scope="col">Fecha</th>
@@ -30,9 +31,12 @@ function TablaCitas({ citas = [], onConfirmar, onProponer, onCancelar }) {
                   key={cita.id}
                   cita={cita}
                   mostrarAcciones
+                  mostrarDueno
                   onConfirmar={onConfirmar}
                   onProponer={onProponer}
                   onCancelar={onCancelar}
+                  onVerComprobante={onVerComprobante}
+                  onVerFicha={onVerFicha}
                 />
               ))}
             </tbody>

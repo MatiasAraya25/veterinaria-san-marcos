@@ -58,9 +58,13 @@ export function CitasProvider({ children }) {
     return reemplazar(await citaService.cancelarCita(id))
   }
 
+  async function aceptar(id) {
+    return reemplazar(await citaService.aceptarHorario(id))
+  }
+
   return (
     <CitasContext.Provider
-      value={{ citas, cargando, error, crear, confirmar, rechazar, reprogramar, cancelar, recargar }}>
+      value={{ citas, cargando, error, crear, confirmar, rechazar, reprogramar, cancelar, aceptar, recargar }}>
       {children}
     </CitasContext.Provider>
   )

@@ -9,6 +9,12 @@ import AdminCitas from './pages/Admin-citas'
 import AdminServicios from './pages/AdminServicios'
 import AdminCategorias from './pages/AdminCategorias'
 import AdminUsuarios from './pages/AdminUsuarios'
+import AdminResumen from './pages/AdminResumen'
+import AdminPacientes from './pages/AdminPacientes'
+import AdminReportes from './pages/AdminReportes'
+import RegistrarAtencion from './pages/RegistrarAtencion'
+import MisMascotas from './pages/MisMascotas'
+import FichaMascota from './pages/FichaMascota'
 import MisCitas from './pages/Mis-citas'
 import InicioSesion from './pages/InicioSesion'
 import Perfil from './pages/Perfil'
@@ -49,7 +55,13 @@ export default function App() {
                 <Route path="/solicitar-cita/:codigo" element={<RutaProtegida><SolicitarCita /></RutaProtegida>} />
                 <Route path="/cita/:id" element={<RutaProtegida><CitaConfirmada /></RutaProtegida>} />
                 <Route path="/mis-citas" element={<RutaProtegida><MisCitas /></RutaProtegida>} />
+                <Route path="/mis-mascotas" element={<RutaProtegida><MisMascotas /></RutaProtegida>} />
+                <Route path="/mascotas/:id" element={<RutaProtegida><FichaMascota /></RutaProtegida>} />
 
+                <Route path="/admin" element={<RutaProtegida roles={PERSONAL}><AdminResumen /></RutaProtegida>} />
+                <Route path="/admin/pacientes" element={<RutaProtegida roles={PERSONAL}><AdminPacientes /></RutaProtegida>} />
+                <Route path="/admin/pacientes/:id/atencion" element={<RutaProtegida roles={PERSONAL}><RegistrarAtencion /></RutaProtegida>} />
+                <Route path="/admin/reportes" element={<RutaProtegida roles={['ADMIN']}><AdminReportes /></RutaProtegida>} />
                 <Route path="/admin/servicios" element={<RutaProtegida roles={['ADMIN']}><AdminServicios /></RutaProtegida>} />
                 <Route path="/admin/categorias" element={<RutaProtegida roles={['ADMIN']}><AdminCategorias /></RutaProtegida>} />
                 <Route path="/admin/citas" element={<RutaProtegida roles={PERSONAL}><AdminCitas /></RutaProtegida>} />

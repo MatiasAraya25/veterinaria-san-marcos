@@ -56,11 +56,18 @@ function BarraNavegacion(props) {
               <>
                 <Nav.Link href="/solicitar-cita" onClick={(e) => ir(e, '/solicitar-cita')}>Solicitar cita</Nav.Link>
                 <Nav.Link href="/mis-citas" onClick={(e) => ir(e, '/mis-citas')}>Mis citas</Nav.Link>
+                {props.usuario && (
+                  <Nav.Link href="/mis-mascotas" onClick={(e) => ir(e, '/mis-mascotas')}>Mis mascotas</Nav.Link>
+                )}
               </>
             )}
 
             {props.esPersonal && (
               <NavDropdown title="Administración" id="menu-admin">
+                <NavDropdown.Item href="/admin" onClick={(e) => ir(e, '/admin')}>Resumen</NavDropdown.Item>
+                <NavDropdown.Item href="/admin/citas" onClick={(e) => ir(e, '/admin/citas')}>Agenda de citas</NavDropdown.Item>
+                <NavDropdown.Item href="/admin/pacientes" onClick={(e) => ir(e, '/admin/pacientes')}>Pacientes</NavDropdown.Item>
+                {props.esAdmin && <NavDropdown.Divider />}
                 {props.esAdmin && (
                   <>
                     <NavDropdown.Item href="/admin/servicios" onClick={(e) => ir(e, '/admin/servicios')}>
@@ -72,11 +79,11 @@ function BarraNavegacion(props) {
                     <NavDropdown.Item href="/admin/usuarios" onClick={(e) => ir(e, '/admin/usuarios')}>
                       Usuarios
                     </NavDropdown.Item>
+                    <NavDropdown.Item href="/admin/reportes" onClick={(e) => ir(e, '/admin/reportes')}>
+                      Reportes
+                    </NavDropdown.Item>
                   </>
                 )}
-                <NavDropdown.Item href="/admin/citas" onClick={(e) => ir(e, '/admin/citas')}>
-                  Citas
-                </NavDropdown.Item>
               </NavDropdown>
             )}
 
