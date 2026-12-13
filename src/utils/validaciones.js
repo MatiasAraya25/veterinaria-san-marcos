@@ -43,6 +43,13 @@ export function validarLargo(valor, minimo, maximo, nombreCampo) {
   return ''
 }
 
+export function validarPeso(valor) {
+  if (valor === '' || valor === null || valor === undefined) return ''
+  const numero = Number(valor)
+  if (isNaN(numero) || numero <= 0 || numero > 150) return 'Ingresa un peso entre 0,1 y 150 kg'
+  return ''
+}
+
 export function hayErrores(errores) {
   return Object.values(errores).some((mensaje) => mensaje !== '')
 }

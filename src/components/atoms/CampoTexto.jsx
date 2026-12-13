@@ -11,6 +11,8 @@ function CampoTexto(props) {
       value={props.value}
       onChange={props.onChange}
       min={props.min}
+      max={props.max}
+      step={props.step}
       maxLength={props.maxLength}
       autoComplete={props.autoComplete}
       list={props.list}
