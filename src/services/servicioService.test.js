@@ -9,7 +9,7 @@ describe('servicioService', () => {
   it('envía el DTO por POST a /servicios y devuelve el servicio creado', async () => {
     const dto = {
       codigo: 'OT010',
-      categoria: 'Otros',
+      categoriaId: 6,
       nombre: 'Baño medicado',
       especie: 'Perro',
       duracion: '40 min',

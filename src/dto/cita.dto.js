@@ -1,4 +1,4 @@
-export function citaRequestDto(formulario) {
+export function citaSolicitudDto(formulario) {
   return {
     mascota: formulario.mascota.trim(),
     codigoServicio: formulario.codigoServicio,
@@ -7,6 +7,6 @@ export function citaRequestDto(formulario) {
   }
 }
 
-export function reprogramarRequestDto(fecha, hora) {
+export function reprogramarSolicitudDto(fecha, hora) {
   return { fecha, hora }
 }

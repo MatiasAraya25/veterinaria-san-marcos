@@ -29,6 +29,20 @@ export function validarConfirmacion(clave, confirmacion) {
   return ''
 }
 
+export function validarTelefono(valor, obligatorio = false) {
+  const limpio = (valor || '').replace(/\s/g, '')
+  if (limpio === '') return obligatorio ? 'Ingresa tu teléfono' : ''
+  if (!/^(\+?56)?9\d{8}$/.test(limpio)) return 'Ingresa un celular válido (ej. +56 9 1234 5678)'
+  return ''
+}
+
+export function validarLargo(valor, minimo, maximo, nombreCampo) {
+  const largo = (valor || '').trim().length
+  if (largo < minimo) return `${nombreCampo} debe tener al menos ${minimo} caracteres`
+  if (largo > maximo) return `${nombreCampo} puede tener hasta ${maximo} caracteres`
+  return ''
+}
+
 export function hayErrores(errores) {
   return Object.values(errores).some((mensaje) => mensaje !== '')
 }

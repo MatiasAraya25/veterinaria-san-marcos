@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import FormularioLogin from './FormularioLogin'
+import FormularioInicioSesion from './FormularioInicioSesion'
 
-describe('FormularioLogin', () => {
+describe('FormularioInicioSesion', () => {
 
   it('no llama a onEnviar y muestra los errores si los campos están vacíos', async () => {
     const onEnviar = vi.fn()
-    render(<FormularioLogin onEnviar={onEnviar}/>)
+    render(<FormularioInicioSesion onEnviar={onEnviar}/>)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }))
 
@@ -16,9 +16,9 @@ describe('FormularioLogin', () => {
     expect(screen.getByText('La contraseña debe tener al menos 8 caracteres')).toBeInTheDocument()
   })
 
-  it('llama a onEnviar con el DTO de login (correo en minúsculas y clave) cuando todo es válido', async () => {
+  it('llama a onEnviar con el DTO de inicio de sesión (correo en minúsculas y clave) cuando todo es válido', async () => {
     const onEnviar = vi.fn()
-    render(<FormularioLogin onEnviar={onEnviar}/>)
+    render(<FormularioInicioSesion onEnviar={onEnviar}/>)
 
     await userEvent.type(screen.getByLabelText('Correo electrónico'), 'Ana@Correo.cl')
     await userEvent.type(screen.getByLabelText('Contraseña'), '12345678')

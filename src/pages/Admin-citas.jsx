@@ -6,7 +6,7 @@ import Selector from '../components/atoms/Selector';
 import Boton from '../components/atoms/Boton';
 import { useCitas } from '../context/CitasContext';
 import { obtenerMensajeError } from '../services/api';
-import { reprogramarRequestDto } from '../dto/cita.dto';
+import { reprogramarSolicitudDto } from '../dto/cita.dto';
 
 const HORAS_DISPONIBLES = [
   '09:00', '10:00', '11:00', '12:00',
@@ -68,12 +68,12 @@ function AdminCitas() {
       return;
     }
 
-    const ok = await ejecutar(
-      () => reprogramar(citaPropuesta.id, reprogramarRequestDto(fechaPropuesta, horaPropuesta)),
+    const exito = await ejecutar(
+      () => reprogramar(citaPropuesta.id, reprogramarSolicitudDto(fechaPropuesta, horaPropuesta)),
       `Se propuso un nuevo horario para la cita #${citaPropuesta.id}.`
     );
 
-    if (ok) {
+    if (exito) {
       setCitaPropuesta(null);
       setFechaPropuesta('');
       setHoraPropuesta('');

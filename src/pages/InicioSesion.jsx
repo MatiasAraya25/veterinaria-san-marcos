@@ -2,39 +2,39 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Row, Col } from 'react-bootstrap'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
-import FormularioLogin from '../components/organisms/FormularioLogin'
+import FormularioInicioSesion from '../components/organisms/FormularioInicioSesion'
 import FormularioRegistro from '../components/organisms/FormularioRegistro'
 import Icono from '../components/atoms/Icono'
 import { useTituloPagina } from '../hooks/useTituloPagina'
-import { useAuth } from '../context/AuthContext'
+import { useAutenticacion } from '../context/AutenticacionContext'
 import { obtenerMensajeError } from '../services/api'
 
-export default function Login() {
-  const navigate = useNavigate()
-  const { iniciarSesion, registrarse, sesionVencida } = useAuth()
+export default function InicioSesion() {
+  const navegar = useNavigate()
+  const { iniciarSesion, registrarse, sesionVencida } = useAutenticacion()
   const [mensaje, setMensaje] = useState('')
-  const [errorLogin, setErrorLogin] = useState('')
+  const [errorSesion, setErrorSesion] = useState('')
   const [errorRegistro, setErrorRegistro] = useState('')
   const [bienvenida, setBienvenida] = useState(null)
 
-  useTituloPagina('Login y registro')
+  useTituloPagina('Ingreso y registro')
 
   async function alIngresar(dto) {
-    setErrorLogin('')
+    setErrorSesion('')
     try {
       const usuario = await iniciarSesion(dto)
       const esPersonal = usuario.rol === 'ADMIN' || usuario.rol === 'RECEPCIONISTA'
       setBienvenida({ nombre: usuario.nombre, destino: esPersonal ? '/admin/citas' : '/servicios' })
     } catch (error) {
-      setErrorLogin(obtenerMensajeError(error))
+      setErrorSesion(obtenerMensajeError(error))
     }
   }
 
   useEffect(() => {
     if (!bienvenida) return
-    const temporizador = setTimeout(() => navigate(bienvenida.destino), 1800)
+    const temporizador = setTimeout(() => navegar(bienvenida.destino), 1800)
     return () => clearTimeout(temporizador)
-  }, [bienvenida, navigate])
+  }, [bienvenida, navegar])
 
   async function alRegistrar(dto) {
     setErrorRegistro('')
@@ -56,7 +56,7 @@ export default function Login() {
         </div>
       )}
 
-      <h1 className="mb-4">Login y registro</h1>
+      <h1 className="mb-4">Ingreso y registro</h1>
 
       {sesionVencida && <div className="alert alert-warning">Tu sesión venció. Inicia sesión otra vez.</div>}
       {mensaje && <div className="alert alert-success">{mensaje}</div>}
@@ -65,8 +65,8 @@ export default function Login() {
         <Col xs={12} md={6}>
           <div className="card shadow-sm h-100">
             <div className="card-body">
-              {errorLogin && <div className="alert alert-danger">{errorLogin}</div>}
-              <FormularioLogin onEnviar={alIngresar}/>
+              {errorSesion && <div className="alert alert-danger">{errorSesion}</div>}
+              <FormularioInicioSesion onEnviar={alIngresar}/>
             </div>
           </div>
         </Col>

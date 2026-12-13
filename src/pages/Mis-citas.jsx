@@ -7,7 +7,7 @@ import { useCitas } from '../context/CitasContext'
 import { obtenerMensajeError } from '../services/api'
 
 export default function MisCitas() {
-  const navigate = useNavigate()
+  const navegar = useNavigate()
   const { citas, cargando, error, cancelar } = useCitas()
   const [porCancelar, setPorCancelar] = useState(null)
   const [mensaje, setMensaje] = useState('')
@@ -47,7 +47,7 @@ export default function MisCitas() {
       ) : (
         <ListaMisCitas
           citas={citas}
-          onSolicitar={() => navigate('/solicitar-cita')}
+          onSolicitar={() => navegar('/solicitar-cita')}
           onCancelar={setPorCancelar}
         />
       )}

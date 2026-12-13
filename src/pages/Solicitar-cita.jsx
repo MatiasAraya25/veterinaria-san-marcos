@@ -10,14 +10,14 @@ function SolicitarCita() {
     const {crear} = useCitas();
     const {servicios, cargando, error: errorServicios} = useServicios();
     const {codigo} = useParams();
-    const navigate = useNavigate();
+    const navegar = useNavigate();
     const [error, setError] = useState('');
 
     async function manejarEnvio(dto) {
         setError('');
         try {
             const nueva = await crear(dto);
-            navigate(`/cita/${nueva.id}`);
+            navegar(`/cita/${nueva.id}`);
         } catch (e) {
             setError(obtenerMensajeError(e));
         }

@@ -24,7 +24,10 @@ function TablaServicios(props) {
           {props.servicios.map((s) => (
             <tr key={s.codigo}>
               <td>{s.codigo}</td>
-              <td>{s.nombre}</td>
+              <td>
+                {s.nombre}
+                {s.destacado && <span className="badge text-bg-warning ms-2">Destacado</span>}
+              </td>
               <td>{s.categoria}</td>
               <td>
                 <EtiquetaEspecie especie={s.especie}/>

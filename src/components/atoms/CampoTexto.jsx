@@ -4,12 +4,18 @@ function CampoTexto(props) {
   return (
     <input
       id={props.id}
+      name={props.name || props.id}
       type={props.type || 'text'}
       className={clases}
       placeholder={props.placeholder}
       value={props.value}
       onChange={props.onChange}
       min={props.min}
+      maxLength={props.maxLength}
+      autoComplete={props.autoComplete}
+      list={props.list}
+      aria-invalid={props.invalido ? 'true' : undefined}
+      aria-describedby={props.invalido && props.id ? `${props.id}-error` : undefined}
     />
   )
 }

@@ -4,7 +4,7 @@ import ListaServicios from '../components/organisms/ListaServicios'
 import { useServicios } from '../context/ServiciosContext'
 
 export default function Servicios() {
-  const navigate = useNavigate()
+  const navegar = useNavigate()
   const { servicios, cargando, error } = useServicios()
 
   return (
@@ -16,8 +16,8 @@ export default function Servicios() {
       ) : (
         <ListaServicios
           servicios={servicios}
-          onSolicitar={(codigo) => navigate(`/solicitar-cita/${codigo}`)}
-          onVerDetalle={(codigo) => navigate(`/servicios/${codigo}`)}
+          onSolicitar={(codigo) => navegar(`/solicitar-cita/${codigo}`)}
+          onVerDetalle={(codigo) => navegar(`/servicios/${codigo}`)}
         />
       )}
     </PlantillaPublica>
